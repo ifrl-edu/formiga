@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Formigueiro — Escolha, Bata e Tire Print!</title>
+  <style>
+    :root {
+      --bg-dark: #253618;
+      --panel: rgba(34, 24, 16, 0.90);
+      --panel-border: rgba(255, 224, 178, 0.22);
+      --accent: #ff9f1c;
+      --accent-hot: #e84829;
+      --accent-hot-dark: #b62f16;
+      --text-main: #fff8ee;
+      --text-muted: #d7c7b0;
+      --ok: #5cd669;
+      --radius: 14px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: manipulation;
+    }
+
+    .app {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    @supports (height: 100dvh) {
+      .app { height: 100dvh; }
+    }
+
+    /* TOP BAR */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(8px + var(--safe-top)) 12px 8px;
+      background: linear-gradient(180deg, rgba(28, 19, 12, 0.96), rgba(38, 26, 16, 0.88));
+      border-bottom: 1px solid var(--panel-border);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 30% 30%, #ffd166, #d97706);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.05;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stat-pill {
+      background: rgba(255, 248, 238, 0.09);
+      border: 1px solid rgba(255, 224, 178, 0.2);
+      border-radius: 10px;
+      padding: 4px 9px;
+      text-align: center;
+      min-width: 56px;
+    }
+
+    .stat-pill .lbl {
+      display: block;
+      font-size: 0.58rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-pill .val {
+      display: block;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffd166;
+      line-height: 1.1;
+    }
+
+    .stat-pill.print-pill .val {
+      color: #93e5ff;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 224, 178, 0.24);
+      background: rgba(255, 248, 238, 0.1);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn.active {
+      background: rgba(92, 214, 105, 0.2);
+      border-color: rgba(92, 214, 105, 0.6);
+      color: #b7f5be;
+    }
+    .icon-btn.off {
+      background: rgba(232, 72, 41, 0.18);
+      border-color: rgba(232, 72, 41, 0.45);
+      color: #ffb8a8;
+    }
+
+    /* QUICK TOGGLES STRIP */
+    .subbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 12px;
+      background: rgba(26, 39, 17, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 9;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .subbar::-webkit-scrollbar { display: none; }
+
+    .subbar-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .badge-count {
+      display: inline-grid;
+      place-items: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ff9f1c;
+      color: #24160a;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+
+    /* CANVAS ARENA */
+    .arena {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      background: #4e7a2f;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* CAMERA FLASH */
+    .flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .flash-overlay.firing {
+      animation: shutterFlash 0.36s ease-out;
+    }
+
+    @keyframes shutterFlash {
+      0% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+
+    /* FLOATING HINT */
+    .hint-pill {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(34, 24, 16, 0.84);
+      border: 1px solid rgba(255, 224, 178, 0.28);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: calc(100% - 20px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      z-index: 6;
+    }
+
+    /* TOAST */
+    .toast {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(24, 18, 13, 0.94);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: #fff8ee;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: calc(100% - 24px);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 20;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* BOTTOM CONTROLS */
+    .controls {
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, rgba(43, 29, 18, 0.96), rgba(29, 19, 12, 0.99));
+      border-top: 1px solid var(--panel-border);
+      padding: 8px 10px calc(10px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .selector-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .ant-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px 4px;
+      scrollbar-width: none;
+    }
+    .ant-strip::-webkit-scrollbar { display: none; }
+
+    .ant-card {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(255, 248, 238, 0.08);
+      border: 2px solid rgba(255, 224, 178, 0.16);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .ant-card:active { transform: scale(0.95); }
+
+    .ant-card.selected {
+      background: rgba(255, 159, 28, 0.22);
+      border-color: #ffd166;
+      box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.25);
+    }
+
+    .ant-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    .ant-meta {
+      text-align: left;
+      line-height: 1.1;
+    }
+
+    .ant-meta strong {
+      display: block;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .ant-meta small {
+      display: block;
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .weapon-group {
+      display: flex;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid rgba(255, 224, 178, 0.16);
+      border-radius: 12px;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .weapon-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      min-width: 50px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .weapon-btn .w-ico { font-size: 1rem; line-height: 1; }
+
+    .weapon-btn.active {
+      background: rgba(255, 209, 102, 0.22);
+      color: #ffd166;
+    }
+
+    .hit-btn {
+      flex: 1 1 auto;
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ff6b42, var(--accent-hot));
+      border-bottom: 4px solid var(--accent-hot-dark);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(232, 72, 41, 0.38);
+      transition: transform 0.08s ease, filter 0.15s ease;
+      min-width: 0;
+    }
+
+    .hit-btn span.sub {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      opacity: 0.92;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hit-btn-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.08;
+      min-width: 0;
+    }
+
+    .hit-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .hit-btn.idle {
+      background: linear-gradient(180deg, #8b6a4e, #674a32);
+      border-bottom-color: #463120;
+      box-shadow: none;
+      opacity: 0.9;
+    }
+
+    .hit-btn.ready {
+      animation: readyPulse 1.5s infinite;
+    }
+
+    @keyframes readyPulse {
+      0%, 100% { box-shadow: 0 6px 16px rgba(232, 72, 41, 0.38); }
+      50% { box-shadow: 0 6px 24px rgba(255, 166, 43, 0.72); }
+    }
+
+    /* DOWNLOAD TIP */
+    .tip-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.36);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.7rem;
+      color: #ffe8b3;
+    }
+
+    .tip-banner.show { display: flex; }
+
+    .tip-close {
+      background: transparent;
+      border: none;
+      color: #ffe8b3;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    /* GALLERY MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 9, 6, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 86vh;
+      background: #2b1d12;
+      border: 1px solid rgba(255, 224, 178, 0.28);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 224, 178, 0.18);
+      background: rgba(20, 14, 9, 0.5);
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .modal-head p {
+      margin: 2px 0 0;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .modal-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .empty-gallery {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 14px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .shot-card {
+      background: rgba(255, 248, 238, 0.06);
+      border: 1px solid rgba(255, 224, 178, 0.16);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shot-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #1a120b;
+    }
+
+    .shot-info {
+      padding: 7px 8px;
+      font-size: 0.7rem;
+      line-height: 1.25;
+    }
+
+    .shot-info strong { display: block; color: #ffd166; }
+    .shot-info span { color: var(--text-muted); }
+
+    .shot-actions {
+      display: flex;
+      gap: 5px;
+      padding: 0 8px 8px;
+    }
+
+    .shot-actions button {
+      flex: 1 1 0;
+      appearance: none;
+      border: 1px solid rgba(255, 224, 178, 0.25);
+      background: rgba(255, 159, 28, 0.18);
+      color: #ffe8b3;
+      border-radius: 8px;
+      padding: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .shot-actions button.share {
+      background: rgba(92, 214, 105, 0.18);
+      border-color: rgba(92, 214, 105, 0.45);
+      color: #c8f7ce;
+    }
+
+    .modal-foot {
+      padding: 10px 14px;
+      border-top: 1px solid rgba(255, 224, 178, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 480px) {
+      .brand-text span { display: none; }
+      .stat-pill { min-width: 48px; padding: 3px 6px; }
+      .stat-pill .val { font-size: 0.9rem; }
+      .weapon-btn { min-width: 42px; padding: 5px 6px; font-size: 0.6rem; }
+      .hit-btn { font-size: 0.92rem; padding: 9px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <ellipse cx="12" cy="17" rx="4.2" ry="4.5" fill="#2d1b0e"/>
+            <ellipse cx="12" cy="11.2" rx="2.6" ry="2.8" fill="#3a2312"/>
+            <circle cx="12" cy="6.6" r="2.7" fill="#2d1b0e"/>
+            <circle cx="11" cy="6.1" r="0.6" fill="#fff"/>
+            <circle cx="13" cy="6.1" r="0.6" fill="#fff"/>
+            <path d="M10.4 4.3C9 2.4 7.7 2.2 6.8 2.7M13.6 4.3C15 2.4 16.3 2.2 17.2 2.7" stroke="#2d1b0e" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M9.6 10.5L6.5 9M14.4 10.5L17.5 9M9.6 12L6 13M14.4 12L18 13M9.5 15.2L6.2 17.2M14.5 15.2L17.8 17.2" stroke="#2d1b0e" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Formigueiro</h1>
+          <span>Escolha, bata e salve o print</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-pill">
+          <span class="lbl">Pontos</span>
+          <span class="val" id="scoreVal">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="lbl">Recorde</span>
+          <span class="val" id="bestVal">0</span>
+        </div>
+        <div class="stat-pill print-pill">
+          <span class="lbl">Prints</span>
+          <span class="val" id="printVal">0</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="subbar">
+      <div class="subbar-group">
+        <button class="icon-btn active" id="autoPrintBtn" type="button" title="Tirar print e baixar foto automaticamente a cada batida">
+          📸 Auto-print: ON
+        </button>
+        <button class="icon-btn" id="quickModeBtn" type="button" title="Alternar entre Selecionar depois Bater ou 1 toque bate direto">
+          🎯 Modo: Selecionar
+        </button>
+        <button class="icon-btn active" id="soundBtn" type="button" title="Ligar/desligar som">
+          🔊 Som
+        </button>
+      </div>
+      <div class="subbar-group">
+        <button class="icon-btn" id="galleryBtn" type="button">
+          🖼️ Prints <span class="badge-count" id="galleryBadge">0</span>
+        </button>
+        <button class="icon-btn" id="resetBtn" type="button" title="Zerar pontos desta partida">
+          ↺ Zerar
+        </button>
+      </div>
+    </div>
+
+    <main class="arena" id="arena">
+      <canvas id="gameCanvas"></canvas>
+      <div class="hint-pill" id="hintPill">Toque em uma formiga para selecionar</div>
+      <div class="flash-overlay" id="flashOverlay"></div>
+      <div class="toast" id="toast"></div>
+    </main>
+
+    <section class="controls">
+      <div class="tip-banner" id="tipBanner">
+        <span>📱 Se o celular bloquear vários downloads seguidos, toque em <strong>Permitir</strong> ou salve qualquer foto em <strong>Prints</strong>.</span>
+        <button class="tip-close" id="tipClose" type="button" aria-label="Fechar aviso">✕</button>
+      </div>
+
+      <div class="selector-label">
+        <span>Escolha a formiga (no formigueiro ou abaixo):</span>
+        <span id="selectedLabel">Nenhuma selecionada</span>
+      </div>
+
+      <div class="ant-strip" id="antStrip"></div>
+
+      <div class="action-row">
+        <div class="weapon-group" role="group" aria-label="Ferramenta">
+          <button class="weapon-btn active" data-weapon="chinelo" type="button">
+            <span class="w-ico">🩴</span>
+            <span>Chinelo</span>
+          </button>
+          <button class="weapon-btn" data-weapon="martelo" type="button">
+            <span class="w-ico">🔨</span>
+            <span>Martelo</span>
+          </button>
+          <button class="weapon-btn" data-weapon="raquete" type="button">
+            <span class="w-ico">🏸</span>
+            <span>Palheta</span>
+          </button>
+        </div>
+
+        <button class="hit-btn idle" id="hitBtn" type="button">
+          <span aria-hidden="true" style="font-size:1.25rem;">💥</span>
+          <span class="hit-btn-text">
+            <span>BATER (+1)</span>
+            <span class="sub" id="hitBtnSub">Escolha uma formiga</span>
+          </span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- GALLERY MODAL -->
+  <div class="modal-backdrop" id="galleryModal" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="galleryTitle">📸 Prints das Batidas</h2>
+          <p>Últimos 25 prints guardados aqui caso algum download não abra no celular.</p>
+        </div>
+        <button class="icon-btn" id="closeGalleryBtn" type="button">✕ Fechar</button>
+      </div>
+      <div class="modal-body" id="galleryBody">
+        <div class="empty-gallery">Nenhum print ainda. Escolha uma formiga e bata nela!</div>
+      </div>
+      <div class="modal-foot">
+        <span id="galleryInfo">0 fotos salvas nesta sessão</span>
+        <button class="icon-btn" id="clearGalleryBtn" type="button">🗑️ Limpar galeria</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ---------- Safe storage helpers (file:// safe) ----------
+      const STORAGE_KEY = "formigueiro_jogo_v1";
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { best: 0, autoPrint: true, sound: true };
+          const parsed = JSON.parse(raw);
+          return {
+            best: Number.isFinite(parsed.best) ? parsed.best : 0,
+            autoPrint: typeof parsed.autoPrint === "boolean" ? parsed.autoPrint : true,
+            sound: typeof parsed.sound === "boolean" ? parsed.sound : true
+          };
+        } catch {
+          return { best: 0, autoPrint: true, sound: true };
+        }
+      }
+      function persistSave(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch {
+          // Ignore storage restrictions on local files
+        }
+      }
+
+      const save = loadSave();
+
+      // ---------- DOM refs ----------
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const arena = document.getElementById("arena");
+      const scoreVal = document.getElementById("scoreVal");
+      const bestVal = document.getElementById("bestVal");
+      const printVal = document.getElementById("printVal");
+      const autoPrintBtn = document.getElementById("autoPrintBtn");
+      const quickModeBtn = document.getElementById("quickModeBtn");
+      const soundBtn = document.getElementById("soundBtn");
+      const galleryBtn = document.getElementById("galleryBtn");
+      const galleryBadge = document.getElementById("galleryBadge");
+      const resetBtn = document.getElementById("resetBtn");
+      const hintPill = document.getElementById("hintPill");
+      const flashOverlay = document.getElementById("flashOverlay");
+      const toastEl = document.getElementById("toast");
+      const antStrip = document.getElementById("antStrip");
+      const selectedLabel = document.getElementById("selectedLabel");
+      const hitBtn = document.getElementById("hitBtn");
+      const hitBtnSub = document.getElementById("hitBtnSub");
+      const tipBanner = document.getElementById("tipBanner");
+      const tipClose = document.getElementById("tipClose");
+      const weaponBtns = Array.from(document.querySelectorAll(".weapon-btn"));
+
+      const galleryModal = document.getElementById("galleryModal");
+      const closeGalleryBtn = document.getElementById("closeGalleryBtn");
+      const galleryBody = document.getElementById("galleryBody");
+      const galleryInfo = document.getElementById("galleryInfo");
+      const clearGalleryBtn = document.getElementById("clearGalleryBtn");
+
+      // ---------- Game state ----------
+      let width = 800;
+      let height = 500;
+      let dpr = 1;
+      let score = 0;
+      let best = save.best;
+      let totalPrints = 0;
+      let combo = 0;
+      let lastHitTime = 0;
+      let autoPrint = save.autoPrint;
+      let quickMode = false; // false = Selecionar -> Bater; true = 1 toque já bate
+      let soundEnabled = save.sound;
+      let currentWeapon = "chinelo";
+      let selectedId = null;
+      let tipShownOnce = false;
+      let shakeTime = 0;
+      let shakeMag = 0;
+      let toastTimer = null;
+      const MAX_GALLERY = 25;
+      const screenshots = []; // { id, filename, dataUrl, antName, score, timeStr }
+
+      const HIT_WORDS = ["PLAF!", "POW!", "TAPA!", "PÁ!", "BOING!", "ZAP!", "VRAU!"];
+      const ANT_QUIPS = ["Ai!", "Eita!", "De novo não!", "Ui!", "Socorro!", "Meu chapéu!", "Que tapa!"];
+
+      // ---------- Web Audio synthetic sounds ----------
+      let audioCtx = null;
+      function getAudio() {
+        if (!soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        } catch {
+          return null;
+        }
+      }
+
+      function playSelectSound() {
+        const ac = getAudio();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain).connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.085);
+        } catch {}
+      }
+
+      function playSlapSound() {
+        const ac = getAudio();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime;
+          // Thump
+          const osc = ac.createOscillator();
+          const og = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(58, now + 0.12);
+          og.gain.setValueAtTime(0.32, now);
+          og.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.connect(og).connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+
+          // Crisp slap noise
+          const bufLen = Math.floor(ac.sampleRate * 0.08);
+          const buffer = ac.createBuffer(1, bufLen, ac.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.8);
+          }
+          const src = ac.createBufferSource();
+          src.buffer = buffer;
+          const filter = ac.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(1400, now);
+          filter.Q.setValueAtTime(1.1, now);
+          const ng = ac.createGain();
+          ng.gain.setValueAtTime(0.35, now);
+          ng.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          src.connect(filter).connect(ng).connect(ac.destination);
+          src.start(now);
+        } catch {}
+      }
+
+      function playShutterSound() {
+        const ac = getAudio();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime + 0.05;
+          const len = Math.floor(ac.sampleRate * 0.045);
+          const buf = ac.createBuffer(1, len, ac.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+          }
+          const playClick = (offset, freq, vol) => {
+            const s = ac.createBufferSource();
+            s.buffer = buf;
+            const hp = ac.createBiquadFilter();
+            hp.type = "highpass";
+            hp.frequency.value = freq;
+            const g = ac.createGain();
+            g.gain.setValueAtTime(vol, now + offset);
+            g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.045);
+            s.connect(hp).connect(g).connect(ac.destination);
+            s.start(now + offset);
+          };
+          playClick(0, 2600, 0.2);
+          playClick(0.055, 1900, 0.16);
+        } catch {}
+      }
+
+      // ---------- Ant roster & environment ----------
+      const ANT_SPECS = [
+        {
+          id: "operaria",
+          name: "Zé Operário",
+          role: "Trabalhador",
+          bodyColor: "#3b2314",
+          shineColor: "#6e472b",
+          accentColor: "#a46a3e",
+          scale: 1.0,
+          speed: 64,
+          badge: "Z",
+          accessory: "leaf"
+        },
+        {
+          id: "rainha",
+          name: "Rainha",
+          role: "Realeza",
+          bodyColor: "#5c1b36",
+          shineColor: "#a33964",
+          accentColor: "#ffd166",
+          scale: 1.24,
+          speed: 44,
+          badge: "♛",
+          accessory: "crown"
+        },
+        {
+          id: "soldado",
+          name: "Soldado",
+          role: "Valentão",
+          bodyColor: "#7a2314",
+          shineColor: "#bf4730",
+          accentColor: "#ff9f1c",
+          scale: 1.15,
+          speed: 55,
+          badge: "S",
+          accessory: "helmet"
+        },
+        {
+          id: "veloz",
+          name: "Faísca",
+          role: "Ligeira",
+          bodyColor: "#14494a",
+          shineColor: "#2d8a8c",
+          accentColor: "#6cf0e3",
+          scale: 0.9,
+          speed: 98,
+          badge: "⚡",
+          accessory: "stripe"
+        },
+        {
+          id: "dourada",
+          name: "Dourada",
+          role: "Brilhante",
+          bodyColor: "#8c5a00",
+          shineColor: "#e6aa19",
+          accentColor: "#fff3a1",
+          scale: 1.04,
+          speed: 70,
+          badge: "★",
+          accessory: "sparkle"
+        },
+        {
+          id: "formigao",
+          name: "Formigão",
+          role: "Grandão",
+          bodyColor: "#231d33",
+          shineColor: "#544775",
+          accentColor: "#c6b7ff",
+          scale: 1.32,
+          speed: 48,
+          badge: "G",
+          accessory: "none"
+        }
+      ];
+
+      let ants = [];
+      let effects = []; // slap swings, bursts, floating texts, dust puffs
+      let props = { pebbles: [], grass: [], crumbs: [] };
+
+      function initProps() {
+        props.pebbles = [];
+        props.grass = [];
+        props.crumbs = [];
+        // Seed deterministic decorative elements in normalized [0..1] coords
+        const rand = (() => {
+          let s = 42197;
+          return () => {
+            s = (s * 1664525 + 1013904223) >>> 0;
+            return s / 4294967296;
+          };
+        })();
+
+        for (let i = 0; i < 24; i++) {
+          const angle = rand() * Math.PI * 2;
+          const dist = 0.28 + rand() * 0.65;
+          props.grass.push({
+            nx: 0.5 + Math.cos(angle) * dist * 0.68,
+            ny: 0.5 + Math.sin(angle) * dist * 0.64,
+            blades: 3 + Math.floor(rand() * 3),
+            size: 10 + rand() * 14,
+            hue: rand() > 0.5 ? "#3d6922" : "#679c3f",
+            phase: rand() * Math.PI * 2
+          });
+        }
+        for (let i = 0; i < 18; i++) {
+          const angle = rand() * Math.PI * 2;
+          const dist = 0.14 + rand() * 0.38;
+          props.pebbles.push({
+            nx: 0.5 + Math.cos(angle) * dist,
+            ny: 0.5 + Math.sin(angle) * dist,
+            rx: 4 + rand() * 7,
+            ry: 3 + rand() * 5,
+            rot: rand() * Math.PI,
+            color: rand() > 0.5 ? "#8b7968" : "#6e5d4d"
+          });
+        }
+        for (let i = 0; i < 10; i++) {
+          const angle = rand() * Math.PI * 2;
+          const dist = 0.15 + rand() * 0.26;
+          props.crumbs.push({
+            nx: 0.5 + Math.cos(angle) * dist,
+            ny: 0.5 + Math.sin(angle) * dist,
+            r: 2.5 + rand() * 3,
+            color: rand() > 0.4 ? "#f4e2b8" : "#e7c17a"
+          });
+        }
+      }
+
+      function initAnts() {
+        const total = ANT_SPECS.length;
+        ants = ANT_SPECS.map((spec, idx) => {
+          const angle = (idx / total) * Math.PI * 2 + 0.3;
+          const rx = Math.min(width, height) * 0.27;
+          const cx = width * 0.5;
+          const cy = height * 0.5;
+          const x = clamp(cx + Math.cos(angle) * rx, 48, width - 48);
+          const y = clamp(cy + Math.sin(angle) * rx * 0.78, 56, height - 48);
+          return {
+            ...spec,
+            x,
+            y,
+            vx: Math.cos(angle + 1.2) * spec.speed,
+            vy: Math.sin(angle + 1.2) * spec.speed,
+            angle: angle + 1.2,
+            targetAngle: angle + 1.2,
+            walkPhase: idx * 1.4,
+            turnTimer: 0.6 + idx * 0.25,
+            hits: 0,
+            stunTimer: 0,
+            squash: 0,
+            quip: "",
+            quipTimer: 0
+          };
+        });
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      // ---------- Resize ----------
+      function resizeCanvas() {
+        const rect = arena.getBoundingClientRect();
+        const prevW = width || rect.width || 800;
+        const prevH = height || rect.height || 500;
+        width = Math.max(280, Math.floor(rect.width));
+        height = Math.max(220, Math.floor(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+
+        // Scale ant positions smoothly on resize/rotate
+        if (ants.length) {
+          const sx = width / prevW;
+          const sy = height / prevH;
+          for (const a of ants) {
+            a.x = clamp(a.x * sx, 40, width - 40);
+            a.y = clamp(a.y * sy, 52, height - 40);
+          }
+        }
+      }
+
+      // ---------- Build bottom ant selector strip ----------
+      function renderAntStrip() {
+        antStrip.textContent = "";
+        for (const a of ants) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ant-card" + (a.id === selectedId ? " selected" : "");
+          btn.dataset.id = a.id;
+
+          const dot = document.createElement("span");
+          dot.className = "ant-dot";
+          dot.style.background = `radial-gradient(circle at 30% 30%, ${a.shineColor}, ${a.bodyColor})`;
+          dot.style.borderColor = a.accentColor;
+          dot.textContent = a.badge;
+
+          const meta = document.createElement("span");
+          meta.className = "ant-meta";
+          const strong = document.createElement("strong");
+          strong.textContent = a.name;
+          const small = document.createElement("small");
+          small.textContent = a.hits === 1 ? "1 batida" : `${a.hits} batidas`;
+          meta.appendChild(strong);
+          meta.appendChild(small);
+
+          btn.appendChild(dot);
+          btn.appendChild(meta);
+
+          btn.addEventListener("click", () => {
+            selectAnt(a.id, true);
+          });
+          antStrip.appendChild(btn);
+        }
+      }
+
+      function updateHUD() {
+        scoreVal.textContent = String(score);
+        bestVal.textContent = String(best);
+        printVal.textContent = String(totalPrints);
+        galleryBadge.textContent = String(screenshots.length);
+        galleryInfo.textContent = `${screenshots.length} foto(s) nesta sessão (máx. ${MAX_GALLERY})`;
+
+        autoPrintBtn.className = "icon-btn " + (autoPrint ? "active" : "off");
+        autoPrintBtn.textContent = autoPrint ? "📸 Auto-print: ON" : "📸 Auto-print: OFF";
+
+        quickModeBtn.className = "icon-btn " + (quickMode ? "active" : "");
+        quickModeBtn.textContent = quickMode ? "⚡ Modo: 1 Toque" : "🎯 Modo: Selecionar";
+
+        soundBtn.className = "icon-btn " + (soundEnabled ? "active" : "off");
+        soundBtn.textContent = soundEnabled ? "🔊 Som" : "🔇 Mudo";
+
+        const sel = ants.find((a) => a.id === selectedId);
+        if (sel) {
+          selectedLabel.textContent = `Alvo: ${sel.name} (${sel.hits})`;
+          hitBtn.classList.remove("idle");
+          hitBtn.classList.add("ready");
+          hitBtnSub.textContent = `Alvo: ${sel.name}`;
+          hintPill.textContent = quickMode
+            ? "Modo 1 toque: clique em qualquer formiga!"
+            : `${sel.name} selecionada! Toque nela ou aperte BATER`;
+        } else {
+          selectedLabel.textContent = "Nenhuma selecionada";
+          hitBtn.classList.add("idle");
+          hitBtn.classList.remove("ready");
+          hitBtnSub.textContent = "Escolha uma formiga";
+          hintPill.textContent = quickMode
+            ? "Toque em qualquer formiga para bater!"
+            : "Toque em uma formiga para selecionar";
+        }
+
+        // Update card highlights and counts
+        const cards = antStrip.querySelectorAll(".ant-card");
+        cards.forEach((card) => {
+          const ant = ants.find((a) => a.id === card.dataset.id);
+          if (!ant) return;
+          card.classList.toggle("selected", ant.id === selectedId);
+          const sm = card.querySelector("small");
+          if (sm) sm.textContent = ant.hits === 1 ? "1 batida" : `${ant.hits} batidas`;
+        });
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2400);
+      }
+
+      function selectAnt(id, fromStrip = false) {
+        selectedId = id;
+        playSelectSound();
+        updateHUD();
+        const ant = ants.find((a) => a.id === id);
+        if (ant && fromStrip) {
+          effects.push({
+            type: "ping",
+            x: ant.x,
+            y: ant.y,
+            age: 0,
+            dur: 0.45,
+            color: ant.accentColor
+          });
+        }
+      }
+
+      // ---------- Hit, Point, Print & Download ----------
+      function pad2(n) { return String(n).padStart(2, "0"); }
+      function pad3(n) { return String(n).padStart(3, "0"); }
+
+      function formatNow() {
+        const d = new Date();
+        return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+      }
+
+      function sanitizeFilenamePart(str) {
+        return str
+          .normalize("NFD")
+          .replace(/[̀-ͯ]/g, "")
+          .replace(/[^a-zA-Z0-9]+/g, "_")
+          .replace(/^_|_$/g, "");
+      }
+
+      function dataUrlToFile(dataUrl, filename) {
+        const parts = dataUrl.split(",");
+        const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/png";
+        const bin = atob(parts[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new File([arr], filename, { type: mime });
+      }
+
+      function triggerDownload(dataUrl, filename) {
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = filename;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          if (a.parentNode) a.parentNode.removeChild(a);
+        }, 200);
+      }
+
+      // Offscreen canvas for generating crisp "print da tela" image
+      const snapCanvas = document.createElement("canvas");
+      const snapCtx = snapCanvas.getContext("2d");
+
+      function captureAndDownloadPrint(ant, hitWord) {
+        const nowStr = formatNow();
+        const headerH = 62;
+        const footerH = 44;
+        const pad = 12;
+        const scale = Math.min(window.devicePixelRatio || 1, 1.5);
+        const snapW = Math.round(width * scale);
+        const snapH = Math.round((height + headerH + footerH) * scale);
+
+        snapCanvas.width = snapW;
+        snapCanvas.height = snapH;
+        snapCtx.save();
+        snapCtx.scale(scale, scale);
+
+        // Background frame
+        snapCtx.fillStyle = "#20150d";
+        snapCtx.fillRect(0, 0, width, height + headerH + footerH);
+
+        // Top HUD header baked into print
+        snapCtx.fillStyle = "#2e1f13";
+        snapCtx.fillRect(0, 0, width, headerH);
+        snapCtx.fillStyle = "rgba(255, 224, 178, 0.2)";
+        snapCtx.fillRect(0, headerH - 1, width, 1);
+
+        snapCtx.fillStyle = "#fff8ee";
+        snapCtx.font = "800 18px system-ui, -apple-system, sans-serif";
+        snapCtx.textAlign = "left";
+        snapCtx.textBaseline = "middle";
+        snapCtx.fillText("🐜 Formigueiro — Print da Batida", pad + 2, 23);
+
+        snapCtx.fillStyle = "#d7c7b0";
+        snapCtx.font = "600 12px system-ui, -apple-system, sans-serif";
+        snapCtx.fillText(`Alvo: ${ant.name} (${ant.hits}ª batida) • ${hitWord}`, pad + 2, 44);
+
+        // Score badge on top right
+        const badgeText = `PONTOS: ${score}`;
+        snapCtx.font = "800 14px system-ui, -apple-system, sans-serif";
+        const bw = snapCtx.measureText(badgeText).width + 24;
+        const bx = width - bw - pad;
+        snapCtx.fillStyle = "#ff9f1c";
+        roundRectPath(snapCtx, bx, 15, bw, 32, 9);
+        snapCtx.fill();
+        snapCtx.fillStyle = "#24160a";
+        snapCtx.textAlign = "center";
+        snapCtx.fillText(badgeText, bx + bw / 2, 31);
+
+        // Main game canvas frame
+        snapCtx.drawImage(canvas, 0, headerH, width, height);
+
+        // Subtle print border around arena
+        snapCtx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+        snapCtx.lineWidth = 2;
+        snapCtx.strokeRect(1, headerH + 1, width - 2, height - 2);
+
+        // Footer watermark
+        const fy = headerH + height;
+        snapCtx.fillStyle = "#24180f";
+        snapCtx.fillRect(0, fy, width, footerH);
+        snapCtx.fillStyle = "#ffe8b3";
+        snapCtx.font = "700 12px system-ui, -apple-system, sans-serif";
+        snapCtx.textAlign = "left";
+        snapCtx.fillText(`Print #${pad3(totalPrints)} • Recorde: ${best}${combo >= 2 ? ` • Combo x${combo}` : ""}`, pad + 2, fy + footerH / 2);
+
+        snapCtx.fillStyle = "#b8a68e";
+        snapCtx.font = "600 11px system-ui, -apple-system, sans-serif";
+        snapCtx.textAlign = "right";
+        snapCtx.fillText(nowStr, width - pad - 2, fy + footerH / 2);
+
+        snapCtx.restore();
+
+        // Synchronous dataURL keeps mobile browser user-gesture activation intact!
+        let dataUrl = "";
+        try {
+          dataUrl = snapCanvas.toDataURL("image/png");
+        } catch {
+          return false;
+        }
+
+        const filename = `formigueiro_ponto_${pad3(score)}_${sanitizeFilenamePart(ant.name)}.png`;
+
+        // Store in gallery
+        screenshots.unshift({
+          id: totalPrints,
+          filename,
+          dataUrl,
+          antName: ant.name,
+          score,
+          timeStr: nowStr
+        });
+        if (screenshots.length > MAX_GALLERY) screenshots.pop();
+
+        // Immediately trigger download on device
+        triggerDownload(dataUrl, filename);
+        return true;
+      }
+
+      function hitAnt(ant) {
+        if (!ant) return;
+        const now = performance.now();
+        if (now - lastHitTime < 1400) {
+          combo += 1;
+        } else {
+          combo = 1;
+        }
+        lastHitTime = now;
+
+        score += 1;
+        ant.hits += 1;
+        if (score > best) {
+          best = score;
+          save.best = best;
+          persistSave(save);
+        }
+
+        // Ant reaction
+        ant.stunTimer = 0.72;
+        ant.squash = 1.0;
+        ant.quip = ANT_QUIPS[Math.floor(Math.random() * ANT_QUIPS.length)];
+        ant.quipTimer = 1.1;
+
+        // Nudge ant slightly away from center or give it a startled jolt
+        const escapeAngle = Math.random() * Math.PI * 2;
+        ant.targetAngle = escapeAngle;
+
+        const word = HIT_WORDS[Math.floor(Math.random() * HIT_WORDS.length)];
+
+        // Effects: slap swing, comic burst, +1 float, dust puffs
+        effects.push({
+          type: "weapon",
+          weapon: currentWeapon,
+          x: ant.x,
+          y: ant.y,
+          angle: -0.45 + Math.random() * 0.5,
+          age: 0,
+          dur: 0.34
+        });
+        effects.push({
+          type: "burst",
+          x: ant.x,
+          y: ant.y,
+          word,
+          age: 0,
+          dur: 0.65,
+          color: "#ffd166"
+        });
+        effects.push({
+          type: "plusOne",
+          x: ant.x,
+          y: ant.y - 24 * ant.scale,
+          text: combo >= 3 ? `+1 (x${combo}!)` : "+1",
+          age: 0,
+          dur: 0.9
+        });
+        for (let i = 0; i < 9; i++) {
+          const a = (i / 9) * Math.PI * 2 + Math.random() * 0.3;
+          const sp = 42 + Math.random() * 72;
+          effects.push({
+            type: "dust",
+            x: ant.x,
+            y: ant.y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            r: 4 + Math.random() * 6,
+            age: 0,
+            dur: 0.45 + Math.random() * 0.25,
+            color: i % 2 === 0 ? "#c89660" : "#ffd166"
+          });
+        }
+
+        // Screen shake
+        shakeTime = 0.16;
+        shakeMag = 6;
+
+        // Sound
+        playSlapSound();
+
+        // Render frame synchronously right now so the print catches the weapon + PLAF! + dizzy ant!
+        renderScene(0);
+
+        if (autoPrint) {
+          totalPrints += 1;
+          playShutterSound();
+          const saved = captureAndDownloadPrint(ant, word);
+
+          // Flash animation
+          flashOverlay.classList.remove("firing");
+          void flashOverlay.offsetWidth;
+          flashOverlay.classList.add("firing");
+
+          if (saved) {
+            showToast(`📸 Print #${totalPrints} baixado! (+1 ponto em ${ant.name})`);
+          } else {
+            showToast(`+1 ponto em ${ant.name}!`);
+          }
+
+          if (!tipShownOnce) {
+            tipShownOnce = true;
+            tipBanner.classList.add("show");
+          }
+        } else {
+          showToast(`+1 ponto em ${ant.name}! (Auto-print desligado)`);
+        }
+
+        updateHUD();
+      }
+
+      // ---------- Input handling ----------
+      function getCanvasPoint(ev) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ev.clientX - rect.left,
+          y: ev.clientY - rect.top
+        };
+      }
+
+      function findAntAt(x, y) {
+        let bestAnt = null;
+        let bestDist = Infinity;
+        for (const a of ants) {
+          const hitRadius = Math.max(36, 32 * a.scale);
+          const d = Math.hypot(x - a.x, y - a.y);
+          if (d <= hitRadius && d < bestDist) {
+            bestDist = d;
+            bestAnt = a;
+          }
+        }
+        return bestAnt;
+      }
+
+      canvas.addEventListener("click", (ev) => {
+        const pt = getCanvasPoint(ev);
+        const ant = findAntAt(pt.x, pt.y);
+        if (!ant) {
+          // Small dust ripple where tapped
+          effects.push({
+            type: "ping",
+            x: pt.x,
+            y: pt.y,
+            age: 0,
+            dur: 0.35,
+            color: "rgba(255,255,255,0.65)"
+          });
+          return;
+        }
+
+        if (quickMode) {
+          selectedId = ant.id;
+          hitAnt(ant);
+          return;
+        }
+
+        if (selectedId === ant.id) {
+          hitAnt(ant);
+        } else {
+          selectAnt(ant.id);
+        }
+      });
+
+      hitBtn.addEventListener("click", () => {
+        if (!selectedId) {
+          showToast("Toque primeiro em uma formiga para escolher!");
+          return;
+        }
+        const ant = ants.find((a) => a.id === selectedId);
+        if (ant) hitAnt(ant);
+      });
+
+      weaponBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentWeapon = btn.dataset.weapon;
+          weaponBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          playSelectSound();
+        });
+      });
+
+      autoPrintBtn.addEventListener("click", () => {
+        autoPrint = !autoPrint;
+        save.autoPrint = autoPrint;
+        persistSave(save);
+        updateHUD();
+        showToast(autoPrint ? "Auto-print ativado: cada batida baixa uma foto." : "Auto-print pausado.");
+      });
+
+      quickModeBtn.addEventListener("click", () => {
+        quickMode = !quickMode;
+        updateHUD();
+        showToast(quickMode ? "Modo 1 Toque: basta tocar na formiga para bater!" : "Modo Selecionar: escolha a formiga e depois bata.");
+      });
+
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        save.sound = soundEnabled;
+        persistSave(save);
+        updateHUD();
+      });
+
+      resetBtn.addEventListener("click", () => {
+        score = 0;
+        combo = 0;
+        totalPrints = 0;
+        ants.forEach((a) => { a.hits = 0; a.quipTimer = 0; a.stunTimer = 0; });
+        updateHUD();
+        showToast("Pontos desta partida zerados!");
+      });
+
+      tipClose.addEventListener("click", () => {
+        tipBanner.classList.remove("show");
+      });
+
+      // Keyboard controls (desktop bonus)
+      window.addEventListener("keydown", (ev) => {
+        if (galleryModal.classList.contains("open")) {
+          if (ev.key === "Escape") closeGallery();
+          return;
+        }
+        if (ev.key === " " || ev.key === "Enter") {
+          if (document.activeElement && document.activeElement.tagName === "BUTTON") return;
+          ev.preventDefault();
+          const ant = ants.find((a) => a.id === selectedId);
+          if (ant) hitAnt(ant);
+        } else if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+          const dir = ev.key === "ArrowRight" ? 1 : -1;
+          const idx = ants.findIndex((a) => a.id === selectedId);
+          const nextIdx = idx === -1 ? 0 : (idx + dir + ants.length) % ants.length;
+          selectAnt(ants[nextIdx].id, true);
+        }
+      });
+
+      // ---------- Gallery modal ----------
+      function renderGallery() {
+        galleryBody.textContent = "";
+        if (screenshots.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-gallery";
+          empty.textContent = "Nenhum print ainda. Escolha uma formiga e bata nela!";
+          galleryBody.appendChild(empty);
+          return;
+        }
+
+        const canShareFiles = typeof navigator.canShare === "function" && typeof File === "function";
+
+        for (const shot of screenshots) {
+          const card = document.createElement("div");
+          card.className = "shot-card";
+
+          const img = document.createElement("img");
+          img.src = shot.dataUrl;
+          img.alt = `Print #${shot.id} - ${shot.antName}`;
+
+          const info = document.createElement("div");
+          info.className = "shot-info";
+          const st = document.createElement("strong");
+          st.textContent = `#${pad3(shot.id)} • ${shot.antName} (${shot.score} pts)`;
+          const sp = document.createElement("span");
+          sp.textContent = shot.timeStr;
+          info.appendChild(st);
+          info.appendChild(sp);
+
+          const actions = document.createElement("div");
+          actions.className = "shot-actions";
+
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.textContent = "⬇ Baixar";
+          dlBtn.addEventListener("click", () => {
+            triggerDownload(shot.dataUrl, shot.filename);
+            showToast(`Baixando ${shot.filename}`);
+          });
+          actions.appendChild(dlBtn);
+
+          if (canShareFiles) {
+            const shareBtn = document.createElement("button");
+            shareBtn.type = "button";
+            shareBtn.className = "share";
+            shareBtn.textContent = "📤 Salvar/Enviar";
+            shareBtn.addEventListener("click", async () => {
+              try {
+                const file = dataUrlToFile(shot.dataUrl, shot.filename);
+                if (navigator.canShare({ files: [file] })) {
+                  await navigator.share({
+                    title: "Print do Formigueiro",
+                    text: `Fiz ${shot.score} pontos batendo em ${shot.antName}!`,
+                    files: [file]
+                  });
+                } else {
+                  triggerDownload(shot.dataUrl, shot.filename);
+                }
+              } catch {
+                // User cancelled share
+              }
+            });
+            actions.appendChild(shareBtn);
+          }
+
+          card.appendChild(img);
+          card.appendChild(info);
+          card.appendChild(actions);
+          galleryBody.appendChild(card);
+        }
+      }
+
+      function openGallery() {
+        renderGallery();
+        galleryModal.classList.add("open");
+      }
+      function closeGallery() {
+        galleryModal.classList.remove("open");
+      }
+
+      galleryBtn.addEventListener("click", openGallery);
+      closeGalleryBtn.addEventListener("click", closeGallery);
+      galleryModal.addEventListener("click", (ev) => {
+        if (ev.target === galleryModal) closeGallery();
+      });
+      clearGalleryBtn.addEventListener("click", () => {
+        screenshots.length = 0;
+        renderGallery();
+        updateHUD();
+      });
+
+      // ---------- Drawing helpers ----------
+      function roundRectPath(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      function drawAnthillBackground(time) {
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const minSide = Math.min(width, height);
+
+        // Lawn base gradient
+        const grassGrad = ctx.createRadialGradient(cx, cy, minSide * 0.1, cx, cy, Math.max(width, height) * 0.72);
+        grassGrad.addColorStop(0, "#6fa142");
+        grassGrad.addColorStop(0.58, "#4f7e2d");
+        grassGrad.addColorStop(1, "#33541c");
+        ctx.fillStyle = grassGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Subtle grass tufts
+        for (const g of props.grass) {
+          const gx = g.nx * width;
+          const gy = g.ny * height;
+          const sway = Math.sin(time * 1.4 + g.phase) * 2.5;
+          ctx.strokeStyle = g.hue;
+          ctx.lineWidth = 3;
+          ctx.lineCap = "round";
+          for (let b = 0; b < g.blades; b++) {
+            const spread = (b - (g.blades - 1) / 2) * 0.42;
+            ctx.beginPath();
+            ctx.moveTo(gx, gy);
+            ctx.quadraticCurveTo(
+              gx + Math.sin(spread) * g.size * 0.6 + sway * 0.5,
+              gy - g.size * 0.5,
+              gx + Math.sin(spread) * g.size + sway,
+              gy - g.size
+            );
+            ctx.stroke();
+          }
+        }
+
+        // Anthill outer dirt clearing
+        const moundRX = Math.min(width * 0.44, minSide * 0.52);
+        const moundRY = Math.min(height * 0.43, minSide * 0.44);
+
+        const outerSoil = ctx.createRadialGradient(cx, cy, moundRX * 0.18, cx, cy, moundRX * 1.15);
+        outerSoil.addColorStop(0, "#c88d55");
+        outerSoil.addColorStop(0.52, "#9c6230");
+        outerSoil.addColorStop(0.84, "#74441f");
+        outerSoil.addColorStop(1, "rgba(74, 46, 22, 0)");
+        ctx.fillStyle = outerSoil;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, moundRX * 1.16, moundRY * 1.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Concentric mound rings (3D volcanic anthill look)
+        const rings = [
+          { f: 0.78, c1: "#b97a43", c2: "#8f5629" },
+          { f: 0.52, c1: "#cb8f57", c2: "#9e6231" },
+          { f: 0.28, c1: "#d59d66", c2: "#a86b36" }
+        ];
+        for (const r of rings) {
+          const rg = ctx.createRadialGradient(cx - moundRX * 0.08 * r.f, cy - moundRY * 0.1 * r.f, 4, cx, cy, moundRX * r.f);
+          rg.addColorStop(0, r.c1);
+          rg.addColorStop(1, r.c2);
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, moundRX * r.f, moundRY * r.f, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle dirt speckles / grains along mound
+        for (const p of props.pebbles) {
+          const px = p.nx * width;
+          const py = p.ny * height;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = "rgba(0,0,0,0.22)";
+          ctx.beginPath();
+          ctx.ellipse(1.5, 2, p.rx, p.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.16)";
+          ctx.beginPath();
+          ctx.ellipse(-p.rx * 0.25, -p.ry * 0.25, p.rx * 0.45, p.ry * 0.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Sugar crumbs / food bits
+        for (const c of props.crumbs) {
+          ctx.fillStyle = c.color;
+          ctx.beginPath();
+          ctx.arc(c.nx * width, c.ny * height, c.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Dark tunnel crater in the center
+        const holeRX = Math.max(24, moundRX * 0.17);
+        const holeRY = Math.max(19, moundRY * 0.17);
+
+        ctx.fillStyle = "#5c3416";
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, holeRX * 1.24, holeRY * 1.24, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const holeGrad = ctx.createRadialGradient(cx, cy - holeRY * 0.25, 2, cx, cy, holeRX);
+        holeGrad.addColorStop(0, "#120904");
+        holeGrad.addColorStop(0.75, "#2b1609");
+        holeGrad.addColorStop(1, "#4d2a12");
+        ctx.fillStyle = holeGrad;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, holeRX, holeRY, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawAnt(ant, time) {
+        const isSelected = ant.id === selectedId;
+        const stunned = ant.stunTimer > 0;
+        const sq = ant.squash;
+
+        ctx.save();
+        ctx.translate(ant.x, ant.y);
+
+        // Selection ring under ant
+        if (isSelected) {
+          const pulse = 1 + Math.sin(time * 7) * 0.08;
+          const r = 30 * ant.scale * pulse;
+          ctx.save();
+          ctx.strokeStyle = "#ffd166";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([7, 5]);
+          ctx.lineDashOffset = -time * 28;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "rgba(255, 209, 102, 0.16)";
+          ctx.beginPath();
+          ctx.arc(0, 0, r - 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Soft ground shadow
+        ctx.fillStyle = "rgba(25, 14, 6, 0.34)";
+        ctx.beginPath();
+        ctx.ellipse(3, 6, 22 * ant.scale, 12 * ant.scale, ant.angle, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Body oriented along movement direction (with squash on hit!)
+        ctx.save();
+        ctx.rotate(ant.angle);
+        const sX = ant.scale * (1 + sq * 0.24);
+        const sY = ant.scale * (1 - sq * 0.26);
+        ctx.scale(sX, sY);
+
+        // Legs (6 animated tripod legs)
+        ctx.strokeStyle = ant.bodyColor;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        const legPairs = [
+          { bx: 6, spread: 14, forward: 7, phase: 0 },
+          { bx: 0, spread: 16, forward: 0, phase: Math.PI },
+          { bx: -7, spread: 15, forward: -9, phase: 0 }
+        ];
+        for (const lp of legPairs) {
+          const swing = stunned ? Math.sin(time * 28 + lp.phase) * 3.5 : Math.sin(ant.walkPhase + lp.phase) * 4.5;
+          // Left leg
+          ctx.beginPath();
+          ctx.moveTo(lp.bx, -3);
+          ctx.lineTo(lp.bx + lp.forward * 0.4 + swing * 0.5, -lp.spread * 0.6);
+          ctx.lineTo(lp.bx + lp.forward + swing, -lp.spread);
+          ctx.stroke();
+          // Right leg
+          ctx.beginPath();
+          ctx.moveTo(lp.bx, 3);
+          ctx.lineTo(lp.bx + lp.forward * 0.4 - swing * 0.5, lp.spread * 0.6);
+          ctx.lineTo(lp.bx + lp.forward - swing, lp.spread);
+          ctx.stroke();
+        }
+
+        // Gaster (abdomen)
+        const gGrad = ctx.createRadialGradient(-17, -2.5, 1.5, -14, 0, 11);
+        gGrad.addColorStop(0, ant.shineColor);
+        gGrad.addColorStop(1, ant.bodyColor);
+        ctx.fillStyle = gGrad;
+        ctx.beginPath();
+        ctx.ellipse(-14, 0, 10.5, 7.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Stripe accent for Faísca / Soldado
+        if (ant.accessory === "stripe" || ant.accessory === "sparkle") {
+          ctx.strokeStyle = ant.accentColor;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-14, -6.5);
+          ctx.lineTo(-14, 6.5);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-19, -4.8);
+          ctx.lineTo(-19, 4.8);
+          ctx.stroke();
+        }
+
+        // Thorax
+        const tGrad = ctx.createRadialGradient(-1, -2, 1, -1, 0, 7);
+        tGrad.addColorStop(0, ant.shineColor);
+        tGrad.addColorStop(1, ant.bodyColor);
+        ctx.fillStyle = tGrad;
+        ctx.beginPath();
+        ctx.ellipse(-0.5, 0, 6.2, 4.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Optional little leaf carried by Zé Operário
+        if (ant.accessory === "leaf" && !stunned) {
+          ctx.save();
+          ctx.translate(-3, -6);
+          ctx.rotate(-0.6);
+          ctx.fillStyle = "#76c947";
+          ctx.beginPath();
+          ctx.ellipse(0, -4, 6.5, 3.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#3f7d20";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(-5, -4);
+          ctx.lineTo(5, -4);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Mandibles
+        ctx.strokeStyle = ant.accentColor;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(15, -3.5);
+        ctx.quadraticCurveTo(21, -5, 22, -1.6);
+        ctx.moveTo(15, 3.5);
+        ctx.quadraticCurveTo(21, 5, 22, 1.6);
+        ctx.stroke();
+
+        // Head
+        const hGrad = ctx.createRadialGradient(12, -2, 1, 10.5, 0, 8);
+        hGrad.addColorStop(0, ant.shineColor);
+        hGrad.addColorStop(1, ant.bodyColor);
+        ctx.fillStyle = hGrad;
+        ctx.beginPath();
+        ctx.ellipse(10.5, 0, 7.6, 6.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Soldier helmet stripe
+        if (ant.accessory === "helmet") {
+          ctx.fillStyle = ant.accentColor;
+          ctx.beginPath();
+          ctx.ellipse(8.5, 0, 4.4, 5.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Queen crown
+        if (ant.accessory === "crown") {
+          ctx.fillStyle = "#ffd166";
+          ctx.strokeStyle = "#8c5a00";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(6, -5);
+          ctx.lineTo(3, -8);
+          ctx.lineTo(5.5, -2.5);
+          ctx.lineTo(2, 0);
+          ctx.lineTo(5.5, 2.5);
+          ctx.lineTo(3, 8);
+          ctx.lineTo(6, 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Eyes (expressive!)
+        if (stunned) {
+          // X dizzy eyes
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 1.6;
+          [-3, 3].forEach((ey) => {
+            ctx.beginPath();
+            ctx.moveTo(11.6, ey - 1.6);
+            ctx.lineTo(14.6, ey + 1.6);
+            ctx.moveTo(14.6, ey - 1.6);
+            ctx.lineTo(11.6, ey + 1.6);
+            ctx.stroke();
+          });
+        } else {
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.arc(13.2, -3.1, isSelected ? 2.4 : 2.0, 0, Math.PI * 2);
+          ctx.arc(13.2, 3.1, isSelected ? 2.4 : 2.0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#111";
+          ctx.beginPath();
+          ctx.arc(14.0, -3.1, 1.05, 0, Math.PI * 2);
+          ctx.arc(14.0, 3.1, 1.05, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Antennae
+        const wigg = Math.sin(time * 9 + ant.walkPhase) * 2.2;
+        ctx.strokeStyle = ant.bodyColor;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(15.5, -4);
+        ctx.quadraticCurveTo(22, -9 + wigg * 0.4, 25, -10.5 + wigg);
+        ctx.moveTo(15.5, 4);
+        ctx.quadraticCurveTo(22, 9 - wigg * 0.4, 25, 10.5 - wigg);
+        ctx.stroke();
+
+        // Sparkle for golden ant
+        if (ant.accessory === "sparkle") {
+          const spA = 0.45 + 0.55 * Math.abs(Math.sin(time * 5));
+          ctx.fillStyle = `rgba(255, 248, 179, ${spA})`;
+          ctx.beginPath();
+          ctx.arc(-15, -3, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore(); // end rotated body
+
+        // Spinning stars if stunned
+        if (stunned) {
+          for (let i = 0; i < 3; i++) {
+            const sa = time * 9 + (i / 3) * Math.PI * 2;
+            const sx = Math.cos(sa) * 18 * ant.scale;
+            const sy = -22 * ant.scale + Math.sin(sa) * 6;
+            drawStar(ctx, sx, sy, 5, 6, 2.8, "#ffe066", "#d97706");
+          }
+        }
+
+        // Name pill above selected ant (or speech quip right after hit)
+        if (ant.quipTimer > 0) {
+          ctx.font = "800 11px system-ui, -apple-system, sans-serif";
+          const tw = ctx.measureText(ant.quip).width;
+          const pw = tw + 14;
+          const ph = 20;
+          const py = -38 * ant.scale - 14;
+          ctx.fillStyle = "#fff8ee";
+          ctx.strokeStyle = "#e84829";
+          ctx.lineWidth = 2;
+          roundRectPath(ctx, -pw / 2, py, pw, ph, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#2b190d";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(ant.quip, 0, py + ph / 2);
+        } else if (isSelected) {
+          const label = ant.name;
+          ctx.font = "800 11px system-ui, -apple-system, sans-serif";
+          const tw = ctx.measureText(label).width;
+          const pw = tw + 16;
+          const ph = 20;
+          const py = -34 * ant.scale - 14;
+          ctx.fillStyle = "rgba(32, 22, 14, 0.92)";
+          ctx.strokeStyle = "#ffd166";
+          ctx.lineWidth = 1.6;
+          roundRectPath(ctx, -pw / 2, py, pw, ph, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#ffd166";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, 0, py + ph / 2);
+        }
+
+        ctx.restore();
+      }
+
+      function drawStar(c, cx, cy, spikes, outerR, innerR, fill, stroke) {
+        let rot = (Math.PI / 2) * 3;
+        const step = Math.PI / spikes;
+        c.beginPath();
+        c.moveTo(cx, cy - outerR);
+        for (let i = 0; i < spikes; i++) {
+          c.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+          rot += step;
+          c.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+          rot += step;
+        }
+        c.closePath();
+        c.fillStyle = fill;
+        c.fill();
+        if (stroke) {
+          c.strokeStyle = stroke;
+          c.lineWidth = 1.2;
+          c.stroke();
+        }
+      }
+
+      function drawWeapon(eff) {
+        const p = Math.min(1, eff.age / eff.dur);
+        const alpha = p < 0.55 ? 1 : 1 - (p - 0.55) / 0.45;
+        // Swing in quickly, rebound softly
+        const swingAngle = p < 0.2 ? -0.9 + (p / 0.2) * 0.9 : Math.sin((p - 0.2) * Math.PI) * 0.14;
+        const lift = p < 0.18 ? (1 - p / 0.18) * 18 : 0;
+
+        ctx.save();
+        ctx.translate(eff.x + 12, eff.y - 6 - lift);
+        ctx.rotate(eff.angle + swingAngle);
+        ctx.globalAlpha = alpha;
+
+        if (eff.weapon === "chinelo") {
+          // Iconic Havaianas-style flip-flop!
+          ctx.fillStyle = "rgba(0,0,0,0.28)";
+          ctx.beginPath();
+          ctx.ellipse(2, 6, 22, 40, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#1d74e8";
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 20, 38, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // White sole accent
+          ctx.fillStyle = "#eaf4ff";
+          ctx.beginPath();
+          ctx.ellipse(0, 1, 14, 30, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Y-strap
+          ctx.strokeStyle = "#1d74e8";
+          ctx.lineWidth = 6.5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(0, -18);
+          ctx.lineTo(-14, 6);
+          ctx.moveTo(0, -18);
+          ctx.lineTo(14, 6);
+          ctx.stroke();
+        } else if (eff.weapon === "martelo") {
+          // Cartoon wooden mallet
+          ctx.fillStyle = "#b07d44";
+          ctx.strokeStyle = "#5c3b1b";
+          ctx.lineWidth = 2;
+          roundRectPath(ctx, -5, -8, 10, 52, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#e84829";
+          ctx.strokeStyle = "#7a1f10";
+          ctx.lineWidth = 2.5;
+          roundRectPath(ctx, -28, -32, 56, 28, 9);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffd166";
+          ctx.fillRect(-26, -28, 7, 20);
+          ctx.fillRect(19, -28, 7, 20);
+        } else {
+          // Flyswatter / palheta
+          ctx.strokeStyle = "#3a4552";
+          ctx.lineWidth = 5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(0, 16);
+          ctx.lineTo(0, 54);
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(57, 209, 128, 0.88)";
+          ctx.strokeStyle = "#1e7a48";
+          ctx.lineWidth = 3;
+          roundRectPath(ctx, -22, -26, 44, 42, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          // Grid holes
+          ctx.strokeStyle = "rgba(255,255,255,0.55)";
+          ctx.lineWidth = 1.5;
+          for (let gx = -12; gx <= 12; gx += 8) {
+            ctx.beginPath();
+            ctx.moveTo(gx, -22);
+            ctx.lineTo(gx, 12);
+            ctx.stroke();
+          }
+          for (let gy = -16; gy <= 8; gy += 8) {
+            ctx.beginPath();
+            ctx.moveTo(-18, gy);
+            ctx.lineTo(18, gy);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawEffects() {
+        for (const e of effects) {
+          const p = Math.min(1, e.age / e.dur);
+          if (e.type === "ping") {
+            ctx.save();
+            ctx.globalAlpha = 1 - p;
+            ctx.strokeStyle = e.color;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, 12 + p * 34, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          } else if (e.type === "dust") {
+            ctx.save();
+            ctx.globalAlpha = 1 - p;
+            ctx.fillStyle = e.color;
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, e.r * (1 - p * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else if (e.type === "burst") {
+            ctx.save();
+            ctx.translate(e.x, e.y);
+            ctx.globalAlpha = p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3;
+            const sc = 0.65 + Math.sin(Math.min(1, p * 2.4) * Math.PI * 0.5) * 0.55;
+            ctx.scale(sc, sc);
+            drawStar(ctx, 0, 0, 10, 38, 21, "#ffe066", "#d94e1f");
+            ctx.fillStyle = "#8f1d08";
+            ctx.font = "900 17px system-ui, -apple-system, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(e.word, 0, 1);
+            ctx.restore();
+          } else if (e.type === "weapon") {
+            drawWeapon(e);
+          } else if (e.type === "plusOne") {
+            ctx.save();
+            ctx.globalAlpha = 1 - Math.pow(p, 1.7);
+            ctx.font = "900 22px system-ui, -apple-system, sans-serif";
+            ctx.textAlign = "center";
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#2b1609";
+            ctx.strokeText(e.text, e.x, e.y - p * 44);
+            ctx.fillStyle = "#7cf292";
+            ctx.fillText(e.text, e.x, e.y - p * 44);
+            ctx.restore();
+          }
+        }
+      }
+
+      // ---------- Simulation ----------
+      let simTime = 0;
+
+      function updateSimulation(dt) {
+        simTime += dt;
+        const margin = 38;
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+
+        for (const a of ants) {
+          if (a.quipTimer > 0) a.quipTimer = Math.max(0, a.quipTimer - dt);
+          if (a.squash > 0) a.squash = Math.max(0, a.squash - dt * 3.8);
+
+          if (a.stunTimer > 0) {
+            a.stunTimer = Math.max(0, a.stunTimer - dt);
+            continue;
+          }
+
+          a.turnTimer -= dt;
+          if (a.turnTimer <= 0) {
+            a.turnTimer = 0.7 + Math.random() * 1.4;
+            // Occasionally gently curve back toward the anthill mound
+            const distFromHill = Math.hypot(a.x - cx, a.y - cy);
+            const maxR = Math.min(width, height) * 0.4;
+            if (distFromHill > maxR) {
+              a.targetAngle = Math.atan2(cy - a.y, cx - a.x) + (Math.random() - 0.5) * 0.8;
+            } else {
+              a.targetAngle += (Math.random() - 0.5) * 2.1;
+            }
+          }
+
+          // Smooth angle steering
+          let diff = a.targetAngle - a.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          a.angle += diff * Math.min(1, dt * 4.5);
+
+          a.vx = Math.cos(a.angle) * a.speed;
+          a.vy = Math.sin(a.angle) * a.speed;
+          a.x += a.vx * dt;
+          a.y += a.vy * dt;
+          a.walkPhase += dt * (a.speed * 0.24);
+
+          // Arena walls bounce
+          if (a.x < margin) {
+            a.x = margin;
+            a.targetAngle = 0 + (Math.random() - 0.5) * 0.9;
+          } else if (a.x > width - margin) {
+            a.x = width - margin;
+            a.targetAngle = Math.PI + (Math.random() - 0.5) * 0.9;
+          }
+          if (a.y < margin + 16) {
+            a.y = margin + 16;
+            a.targetAngle = Math.PI / 2 + (Math.random() - 0.5) * 0.9;
+          } else if (a.y > height - margin) {
+            a.y = height - margin;
+            a.targetAngle = -Math.PI / 2 + (Math.random() - 0.5) * 0.9;
+          }
+        }
+
+        // Update visual effects
+        for (let i = effects.length - 1; i >= 0; i--) {
+          const e = effects[i];
+          e.age += dt;
+          if (e.type === "dust") {
+            e.x += e.vx * dt;
+            e.y += e.vy * dt;
+            e.vx *= 0.92;
+            e.vy *= 0.92;
+          }
+          if (e.age >= e.dur) {
+            effects.splice(i, 1);
+          }
+        }
+
+        if (shakeTime > 0) {
+          shakeTime = Math.max(0, shakeTime - dt);
+        }
+      }
+
+      function renderScene(dt) {
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (shakeTime > 0) {
+          const ox = (Math.random() - 0.5) * shakeMag * 2;
+          const oy = (Math.random() - 0.5) * shakeMag * 2;
+          ctx.translate(ox, oy);
+        }
+
+        drawAnthillBackground(simTime);
+
+        // Draw ants sorted slightly by Y (and selected ant on top for clarity)
+        const sorted = [...ants].sort((a, b) => {
+          if (a.id === selectedId) return 1;
+          if (b.id === selectedId) return -1;
+          return a.y - b.y;
+        });
+        for (const a of sorted) {
+          drawAnt(a, simTime);
+        }
+
+        drawEffects();
+        ctx.restore();
+      }
+
+      let lastFrame = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
+        lastFrame = now;
+        updateSimulation(dt);
+        renderScene(dt);
+        requestAnimationFrame(loop);
+      }
+
+      // ---------- Boot ----------
+      initProps();
+      resizeCanvas();
+      initAnts();
+      renderAntStrip();
+      updateHUD();
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => resizeCanvas()).observe(arena);
+      }
+      window.addEventListener("resize", resizeCanvas);
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
